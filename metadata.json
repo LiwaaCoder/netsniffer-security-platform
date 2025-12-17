@@ -1,0 +1,5 @@
+{
+  "name": "NVIDIA Packet Sniffer Prep",
+  "description": "An interactive C++ raw socket tutorial and interview preparation tool for systems engineering roles.",
+  "requestFramePermissions": []
+}
