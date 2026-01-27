@@ -79,3 +79,60 @@ Configurable logic for automated monitoring:
 ##  license
 
 MIT License © 2025 LiwaaCoder
+
+## 🏁 Running the full stack locally (frontend + backend + sniffer)
+
+Follow these steps to run the complete pipeline so the app shows real device network events:
+
+1. Start the backend (socket relay + REST API):
+```bash
+cd /Users/liwaa/netsniffer-security-platform/server
+node server.js
+```
+
+2. Start the frontend (Vite dev server):
+```bash
+cd /Users/liwaa/netsniffer-security-platform
+npm run dev
+```
+
+3. Run the packet sniffer (requires root to capture live traffic):
+```bash
+cd /Users/liwaa/netsniffer-security-platform
+sudo ./sniffer
+```
+If you cannot run as root, run without sudo (it may capture less or no traffic):
+```bash
+./sniffer
+```
+
+4. Quick test — send a fake threat event to the backend (useful for testing without running the sniffer):
+```bash
+curl -X POST http://localhost:4000/api/threat -H "Content-Type: application/json" \
+ -d '{"src":"192.0.2.1","dst":"198.51.100.2","protocol":"TCP","reason":"test event","hexDump":"deadbeef","timestamp":"2026-01-27T12:00:00Z"}'
+```
+
+5. Verify in the UI:
+- Open `http://localhost:3000` and watch the Threat Dashboard feed and charts.
+- Check the backend terminal for incoming POST logs and the frontend console for WebSocket connect logs.
+
+## 🔁 Pushing changes to GitHub from this repo
+
+If a remote is already configured, push your local branch (replace `main` if your branch differs):
+```bash
+git add .
+git commit -m "chore: update README with run/push instructions and local run steps"
+git push origin $(git branch --show-current || main)
+```
+
+If you don't have a remote configured yet, add one and push (replace with your repo URL):
+```bash
+git remote add origin https://github.com/<your-username>/<your-repo>.git
+git push -u origin $(git branch --show-current || main)
+```
+
+If `git push` asks for credentials, use your GitHub username and a personal access token (PAT) with `repo` permissions or set up SSH keys.
+
+---
+
+If you'd like, I can attempt to commit and push these changes from here — tell me the target GitHub repo URL if `git remote -v` shows no remote, otherwise I'll push to the existing remote.
