@@ -1,65 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Terminal, Code, Shield, Activity, Zap, Command,
   Cpu, Network, Server, Database, ChevronRight, BarChart3, Globe,
-  Download, Bell, LogOut
+  Download, Bell, LogOut, HelpCircle
 } from 'lucide-react';
 import CodeViewer from './components/CodeViewer';
 import TerminalSim from './components/TerminalSim';
 import ThreatDashboard from './components/ThreatDashboard';
+import ThreatDashboardPro from './components/ThreatDashboardPro';
 import TopologyMap from './components/TopologyMap';
 import AlertRulesEngine from './components/AlertRulesEngine';
 import LoginScreen from './components/LoginScreen';
+import GettingStarted from './components/GettingStarted';
 import { AppTab } from './types';
+import { useAppContext } from './context/AppContext';
 
 const App: React.FC = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState<AppTab>(AppTab.DASHBOARD);
-  const [showShortcuts, setShowShortcuts] = useState(false);
-  const [systemStats, setSystemStats] = useState({ cpu: 0, memory: 0, network: 0 });
-  const [threatCount, setThreatCount] = useState(2405);
+  const {
+    isAuthenticated, setIsAuthenticated,
+    activeTab, setActiveTab,
+    showShortcuts, setShowShortcuts,
+    systemStats, setSystemStats,
+    threatCount, setThreatCount
+  } = useAppContext();
 
-  // Simulate system stats
-  useEffect(() => {
-    if (!isAuthenticated) return;
+  // ...existing code...
 
-    const interval = setInterval(() => {
-      setSystemStats({
-        cpu: 15 + Math.random() * 30,
-        memory: 45 + Math.random() * 20,
-        network: Math.random() * 100
-      });
-
-      if (Math.random() > 0.95) {
-        setSystemStats(prev => ({ ...prev, cpu: 85 + Math.random() * 10 }));
-      }
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [isAuthenticated]);
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-
-      if (e.metaKey || e.ctrlKey) {
-        switch (e.key) {
-          case '1': e.preventDefault(); setActiveTab(AppTab.DASHBOARD); break;
-          case '2': e.preventDefault(); setActiveTab(AppTab.SIMULATION); break;
-          case '3': e.preventDefault(); setActiveTab(AppTab.THREATS); break;
-          case '4': e.preventDefault(); setActiveTab(AppTab.TOPOLOGY); break;
-          case '5': e.preventDefault(); setActiveTab(AppTab.ALERTS); break;
-          case '6': e.preventDefault(); setActiveTab(AppTab.CODE); break;
-          case 'k': e.preventDefault(); setShowShortcuts(prev => !prev); break;
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAuthenticated]);
+  // ...existing code...
 
   const handleExport = () => {
     const report = {
@@ -82,6 +49,7 @@ const App: React.FC = () => {
     setIsAuthenticated(false);
     setActiveTab(AppTab.DASHBOARD);
   };
+  const [showHelp, setShowHelp] = useState(false);
 
   if (!isAuthenticated) {
     return <LoginScreen onLogin={() => setIsAuthenticated(true)} />;
@@ -92,7 +60,7 @@ const App: React.FC = () => {
       case AppTab.SIMULATION:
         return <div className="h-full animate-fade-in"><TerminalSim /></div>;
       case AppTab.THREATS:
-        return <div className="h-full animate-fade-in"><ThreatDashboard /></div>;
+        return <div className="h-full animate-fade-in"><ThreatDashboardPro /></div>;
       case AppTab.TOPOLOGY:
         return <div className="h-full p-4 animate-fade-in"><TopologyMap /></div>;
       case AppTab.ALERTS:
@@ -350,12 +318,28 @@ const App: React.FC = () => {
             >
               <Command className="w-3 h-3" /> Shortcuts
             </button>
+            <button
+              onClick={() => setShowHelp(true)}
+              className="hidden md:flex items-center gap-2 text-xs text-slate-500 hover:text-slate-300 transition-colors"
+            >
+              <HelpCircle className="w-3 h-3" /> Help
+            </button>
             <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
               Online
             </div>
           </div>
         </header>
+        {showHelp && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" onClick={() => setShowHelp(false)}>
+            <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-3xl w-full mx-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+              <GettingStarted />
+              <div className="mt-6 text-right">
+                <button onClick={() => setShowHelp(false)} className="py-2 px-4 bg-slate-800 hover:bg-slate-700 rounded text-slate-300">Close</button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="flex-1 p-4 overflow-hidden relative z-10">
           {renderContent()}
         </div>
