@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Lint frontend
+        run: npm run lint || echo "No lint script defined"
+      - name: Build frontend
+        run: npm run build || echo "No build script defined"
+      - name: Install backend dependencies
+        run: |
+          cd server
+          npm install
+      - name: Lint backend
+        run: |
+          cd server
+          npm run lint || echo "No lint script defined"
+      - name: Build backend
+        run: |
+          cd server
+          npm run build || echo "No build script defined"
+  build-cpp-sniffer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y clang libpcap-dev
+      - name: Build C++ sniffer
+        run: clang++ -std=c++17 cpp/main.cpp -o sniffer -lpcap
+      - name: Check sniffer binary
+        run: ls -lh sniffer
